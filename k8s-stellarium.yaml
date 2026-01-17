@@ -1,0 +1,26 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: stellarium
+spec:
+  hostNetwork: true
+  containers:
+  - name: stellarium
+    image: stellarium:latest
+    imagePullPolicy: Never
+    env:
+    - name: DISPLAY
+      value: ":0"
+    volumeMounts:
+    - name: x11
+      mountPath: /tmp/.X11-unix
+    - name: config
+      mountPath: /root/.stellarium
+    securityContext:
+      privileged: true
+  volumes:
+  - name: x11
+    hostPath:
+      path: /tmp/.X11-unix
+  - name: config
+    emptyDir: {}

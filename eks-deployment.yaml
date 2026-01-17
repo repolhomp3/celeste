@@ -1,0 +1,44 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: stellarium
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: stellarium
+  template:
+    metadata:
+      labels:
+        app: stellarium
+    spec:
+      nodeSelector:
+        nvidia.com/gpu: "true"
+      containers:
+      - name: stellarium
+        image: <YOUR_ECR_REPO>/stellarium:latest
+        ports:
+        - containerPort: 5900
+          name: vnc
+        resources:
+          limits:
+            nvidia.com/gpu: 1
+        volumeMounts:
+        - name: config
+          mountPath: /root/.stellarium
+      volumes:
+      - name: config
+        emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: stellarium
+spec:
+  type: LoadBalancer
+  selector:
+    app: stellarium
+  ports:
+  - port: 5900
+    targetPort: 5900
+    name: vnc
